@@ -5,6 +5,10 @@
 !/gradle
 !/src
 !/.github
+!/central/
+/central/*
+!/central/build.gradle
+!/central/settings.gradle
 
 # Files
 !/.gitattributes

@@ -1,0 +1,84 @@
+plugins {
+    id 'java-gradle-plugin'
+    id 'maven-publish'
+    id 'signing'
+}
+
+group = 'com.asbestosstar'
+version = providers.gradleProperty('tlLoomReleaseVersion').getOrElse('0.1.0-SNAPSHOT')
+
+repositories {
+    mavenCentral()
+}
+
+sourceSets.main.java {
+    srcDir '../src/main/java'
+    include 'com/asbestosstar/tlloom/**'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+    withSourcesJar()
+    withJavadocJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+}
+
+dependencies {
+    implementation 'com.google.code.gson:gson:2.13.2'
+    implementation 'net.fabricmc:access-widener:2.1.0'
+    implementation 'org.ow2.asm:asm:9.10.1'
+}
+
+gradlePlugin {
+    plugins {
+        tlLoom {
+            id = 'com.asbestosstar.tl-loom'
+            implementationClass = 'com.asbestosstar.tlloom.TLLoomPlugin'
+            displayName = 'TL Loom'
+            description = 'Gradle plugin for developing TLauncher mods with TLModLoader.'
+        }
+    }
+}
+
+publishing {
+    publications.withType(MavenPublication).configureEach {
+        pom {
+            name = 'TL Loom'
+            description = 'Gradle plugin for developing TLauncher mods with TLModLoader.'
+            url = 'https://github.com/Asbestosstar/tl-loom'
+            licenses {
+                license {
+                    name = 'MIT License'
+                    url = 'https://opensource.org/licenses/MIT'
+                }
+            }
+            developers {
+                developer {
+                    name = 'AsbestosStar'
+                    email = 'asbestosstar@asbestosstar.com'
+                }
+            }
+            scm {
+                connection = 'scm:git:https://github.com/Asbestosstar/tl-loom.git'
+                developerConnection = 'scm:git:https://github.com/Asbestosstar/tl-loom.git'
+                url = 'https://github.com/Asbestosstar/tl-loom'
+            }
+        }
+    }
+    repositories {
+        maven {
+            name = 'localStaging'
+            url = layout.buildDirectory.dir('staging-deploy')
+        }
+    }
+}
+
+signing {
+    useGpgCmd()
+    required = !version.toString().endsWith('-SNAPSHOT')
+    sign publishing.publications
+}

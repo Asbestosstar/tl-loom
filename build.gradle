@@ -90,6 +90,7 @@ dependencies {
 	// libraries
 	implementation libs.gson
 	implementation libs.bundles.asm
+	implementation 'net.fabricmc:access-widener:2.1.0'
 
 	// game handling utils
 	implementation (libs.fabric.stitch) {
@@ -224,6 +225,10 @@ codenarc {
 
 gradlePlugin {
 	plugins {
+		tlLoom {
+			id = 'com.asbestosstar.tl-loom'
+			implementationClass = 'com.asbestosstar.tlloom.TLLoomPlugin'
+		}
 		fabricLoom {
 			id = 'net.fabricmc.fabric-loom'
 			implementationClass = 'net.fabricmc.loom.LoomNoRemapGradlePlugin'
